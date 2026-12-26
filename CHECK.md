@@ -66,6 +66,7 @@ assume. The address is ACI's test system unless you give another one. Your token
 | It works with ACI's test system | needs an entity id and a token | **not shown** |
 | Speed and volume for production | | **not shown**; one host, SQLite |
 | The card or wallet token is bound to the decision | `make test`, `test_swapped_instruments_do_not_reach_aci` | shown, on a simulated platform |
+| A swapped Google Pay or Apple Pay token is caught | `scenarios/setup.py`, step `consent` | **holds only if** both parties of the consent step compare `instrument_sha3` with their own record before signing; the mandate names only the wallet |
 
 Not affiliated with ACI Worldwide and not reviewed by it. ACI's behaviour is taken from its public documentation,
 read on 26 December 2026.
