@@ -1,0 +1,390 @@
+{
+ "entries": [
+  {
+   "body": {
+    "basis": "within mandate; every required check independently corroborated",
+    "corroboration": [
+     {
+      "contradicted_by": [],
+      "control_groups": [
+       "Example Credential Provider GmbH",
+       "Example Wallet Ltd"
+      ],
+      "decision_id": "e1d69dee5fffdf55",
+      "kind": "consent",
+      "records_bound": 2,
+      "records_offered": 2,
+      "state": "Verified Fact",
+      "status": "SUCCESS",
+      "step_id": "consent"
+     },
+     {
+      "contradicted_by": [],
+      "control_groups": [
+       "Example Price Witness Pte Ltd",
+       "Example Shop AG"
+      ],
+      "decision_id": "66d4df7e57299cb6",
+      "kind": "offer",
+      "records_bound": 2,
+      "records_offered": 2,
+      "state": "Verified Fact",
+      "status": "SUCCESS",
+      "step_id": "offer"
+     }
+    ],
+    "envelope": {
+     "action": {
+      "amount": 4999,
+      "counterparty": "EXAMPLE-SHOP",
+      "currency": "EUR",
+      "order_sha3": "abababababababababababababababababababababababababababababababab",
+      "type": "payment"
+     },
+     "action_trace": [
+      {
+       "kind": "consent",
+       "step_id": "consent",
+       "subject": "EXAMPLE-SHOP"
+      },
+      {
+       "kind": "offer",
+       "step_id": "offer",
+       "subject": "EXAMPLE-SHOP"
+      }
+     ],
+     "agent_id": "shopping-agent",
+     "agent_signature": "IMlLB7iU2C3d3jmsy52qivflJiX97TP9Qmb4cQ61sP0MoVXa3JOUuNHjRKMyZxLGkDFapGWgx5hb+xGG7A7OCg==",
+     "context": {},
+     "envelope_id": "p1",
+     "mandate_id": "shopper-42",
+     "session_id": "sess-1"
+    },
+    "envelope_sha3": "4695a6bd2b0acf0ccc500215c45ba445011cfc9cfc26712f0511f4145c58c48e",
+    "mandate": {
+     "aggregate_limit": 30000,
+     "aggregate_window_seconds": 86400,
+     "allowed_actions": [
+      "payment"
+     ],
+     "allowed_agents": [
+      "shopping-agent"
+     ],
+     "allowed_counterparties": [
+      "EXAMPLE-SHOP"
+     ],
+     "currency": "EUR",
+     "escalate_above": 20000,
+     "event_liveness_seconds": null,
+     "issuer": "Example Wallet Ltd (mandates)",
+     "mandate_id": "shopper-42",
+     "mandate_sha3": "86a78eaf674c523511aa760d3b1033594455a74f2b3264ec1a098a42e1df8d4c",
+     "max_amount": 50000,
+     "observe_new_counterparty": false,
+     "required_checks": [
+      "consent",
+      "offer"
+     ],
+     "version": "1"
+    },
+    "outcome": "Auto-Execute",
+    "rules_applied": [
+     "CANON-MND-013",
+     "CTRL-AGENT",
+     "CTRL-ACTION-TYPE",
+     "CTRL-AMOUNT-VALID",
+     "CTRL-CURRENCY",
+     "CTRL-MAX-AMOUNT",
+     "CTRL-COUNTERPARTY",
+     "GRAVIT-TRACE-CORROBORATION",
+     "CTRL-AGGREGATE"
+    ],
+    "stages": [
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "stage": "received"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "digest": "8c4a7b0e82a348ba0510df04abf42f315f4e147eb313d39a8e611f8e058bf0bd",
+      "in_force": true,
+      "serial": null,
+      "stage": "registry"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "ok": true,
+      "stage": "agent_identity"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "ok": true,
+      "stage": "replay_check"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "mandate_found": true,
+      "stage": "controls_repository"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "counted_events": 0,
+      "events": [],
+      "excluded_events": [],
+      "mandate_events_digest": "ca4510738395af1429224dd785675309c344b2b549632e20275c69b15ed1d210",
+      "mandate_id": "shopper-42",
+      "mandate_state": "active",
+      "reason": "mandate active",
+      "stage": "mandate_state"
+     },
+     {
+      "at": "2026-12-26T09:00:00Z",
+      "stage": "gravit_corroboration",
+      "steps": [
+       {
+        "contradicted_by": [],
+        "control_groups": [
+         "Example Credential Provider GmbH",
+         "Example Wallet Ltd"
+        ],
+        "decision_id": "e1d69dee5fffdf55",
+        "kind": "consent",
+        "records_bound": 2,
+        "records_offered": 2,
+        "state": "Verified Fact",
+        "status": "SUCCESS",
+        "step_id": "consent"
+       },
+       {
+        "contradicted_by": [],
+        "control_groups": [
+         "Example Price Witness Pte Ltd",
+         "Example Shop AG"
+        ],
+        "decision_id": "66d4df7e57299cb6",
+        "kind": "offer",
+        "records_bound": 2,
+        "records_offered": 2,
+        "state": "Verified Fact",
+        "status": "SUCCESS",
+        "step_id": "offer"
+       }
+      ]
+     },
+     {
+      "outcome": "Auto-Execute",
+      "stage": "disposition"
+     }
+    ]
+   },
+   "entry_hash": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "seq": 0
+  },
+  {
+   "body": {
+    "at": "2026-12-26T09:00:00Z",
+    "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+    "records": {
+     "consent": [
+      {
+       "integrity_hash": "90a400157460313dd935fdd1f03dd08de48223d5273660d3861e416ec040bcef",
+       "key_id": "463ba3bf29537427",
+       "provenance": "Example Wallet Ltd (consent service)",
+       "record_id": "wallet:p1/consent",
+       "result": true,
+       "signature": "e094JriUzShm1zf9/wDR9b27vC4UjCKE4wTO0SmOABgC7MYXB5foDk/8TBx/bxKYYkowL64DSbwqLDfuVwocBA==",
+       "theta": 0.95,
+       "timestamp": "2026-12-26T09:00:00Z",
+       "verifier_id": "wallet"
+      },
+      {
+       "integrity_hash": "90a400157460313dd935fdd1f03dd08de48223d5273660d3861e416ec040bcef",
+       "key_id": "b34bf831eead9443",
+       "provenance": "Example Credential Provider GmbH",
+       "record_id": "credential-provider:p1/consent",
+       "result": true,
+       "signature": "ZfVu3DJcUyqM91/byDCREzPoPbgYXLpPxb8WNNINeroUW6kIL2m/GXFC+gsmN1RNgM75X+UbKBrDnSzgp2bXDw==",
+       "theta": 0.95,
+       "timestamp": "2026-12-26T09:00:00Z",
+       "verifier_id": "credential-provider"
+      }
+     ],
+     "offer": [
+      {
+       "integrity_hash": "48ee349b5b94295f163939fc6a201d33ebf652fc069e6a19b6428647143faae7",
+       "key_id": "e874968bd55d78b1",
+       "provenance": "Example Shop AG (order system)",
+       "record_id": "shop-catalogue:p1/offer",
+       "result": true,
+       "signature": "z6C5isfGd6RSlmsiMvuGZHnXrmfiorumdUZBVAoJo4N+SvkZyRklDiIqp94ch3OKrBP21qzVDB4Oqr/1ChoPAQ==",
+       "theta": 0.95,
+       "timestamp": "2026-12-26T09:00:00Z",
+       "verifier_id": "shop-catalogue"
+      },
+      {
+       "integrity_hash": "48ee349b5b94295f163939fc6a201d33ebf652fc069e6a19b6428647143faae7",
+       "key_id": "e9ac845a2317f907",
+       "provenance": "Example Price Witness Pte Ltd",
+       "record_id": "price-witness:p1/offer",
+       "result": true,
+       "signature": "N3cseMhTiAgr/7QJps5p5KaHyFc+MhkF6fS3O4m8j4BIu7w1KnQpnuRlC0ZIZ8C7NGsyvACGQtK1ZIhQhlZyAg==",
+       "theta": 0.95,
+       "timestamp": "2026-12-26T09:00:00Z",
+       "verifier_id": "price-witness"
+      }
+     ]
+    },
+    "type": "aci-evidence"
+   },
+   "entry_hash": "c722e6763d2556bf9a43a19b9e8f812133275f0d325b53e536fabbedfbbdbbba",
+   "prev_hash": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+   "seq": 1
+  },
+  {
+   "body": {
+    "amount": 4999,
+    "at": "2026-12-26T09:00:00Z",
+    "currency": "EUR",
+    "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+    "entity_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "op": "PA",
+    "operation_id": "gravit-52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d1-PA",
+    "reference": null,
+    "type": "aci-request"
+   },
+   "entry_hash": "f51d77156780fb618d92d0a4ca6e9b507fcf97fe07f480a72841ee81b764d177",
+   "prev_hash": "c722e6763d2556bf9a43a19b9e8f812133275f0d325b53e536fabbedfbbdbbba",
+   "seq": 2
+  },
+  {
+   "body": {
+    "at": "2026-12-26T09:00:00Z",
+    "code": "000.100.110",
+    "detail": null,
+    "operation_id": "gravit-52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d1-PA",
+    "payment_id": "00000000000000000000000000000001",
+    "status": "success",
+    "type": "aci-result"
+   },
+   "entry_hash": "612b3311b7456e34b37b1c13e6d772a80f771d98927fe13bdc32e313353844b0",
+   "prev_hash": "f51d77156780fb618d92d0a4ca6e9b507fcf97fe07f480a72841ee81b764d177",
+   "seq": 3
+  },
+  {
+   "body": {
+    "amount": 4999,
+    "at": "2026-12-26T10:00:00Z",
+    "currency": "EUR",
+    "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+    "entity_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "op": "CP",
+    "operation_id": "gravit-52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d1-CP1",
+    "reference": "00000000000000000000000000000001",
+    "type": "aci-request"
+   },
+   "entry_hash": "26f88f3020ae724c1a598d8556c2989fa9246e1419bc3b118e09ae60bf31080d",
+   "prev_hash": "612b3311b7456e34b37b1c13e6d772a80f771d98927fe13bdc32e313353844b0",
+   "seq": 4
+  },
+  {
+   "body": {
+    "at": "2026-12-26T10:00:00Z",
+    "code": "000.100.110",
+    "detail": null,
+    "operation_id": "gravit-52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d1-CP1",
+    "payment_id": "00000000000000000000000000000002",
+    "status": "success",
+    "type": "aci-result"
+   },
+   "entry_hash": "fda2b8830ac11a74f75814fb41153c355f3aac3fd7a6f048cde5d5689688400d",
+   "prev_hash": "26f88f3020ae724c1a598d8556c2989fa9246e1419bc3b118e09ae60bf31080d",
+   "seq": 5
+  },
+  {
+   "body": {
+    "amount": "49.99",
+    "at": "2026-12-26T12:00:00Z",
+    "currency": "EUR",
+    "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+    "finding": "matches",
+    "op": "PA",
+    "payment_id": "00000000000000000000000000000001",
+    "type": "aci-observation"
+   },
+   "entry_hash": "33b2e95658cd74eb2a0b86be9ae83772aeee9128f5c4c5018de558e1ef12f9ce",
+   "prev_hash": "57388904a6cd7e201130b57c8cdcd538b8a00f7a9f24344518491f819e94b957",
+   "seq": 41
+  },
+  {
+   "body": {
+    "amount": "94.99",
+    "at": "2026-12-26T12:00:00Z",
+    "currency": "EUR",
+    "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+    "detail": "94.99 EUR, decided 4999 hundredths EUR",
+    "finding": "differs from decision",
+    "op": "PA",
+    "payment_id": "00000000000000000000000000000001",
+    "type": "aci-observation"
+   },
+   "entry_hash": "503249ce11bf809d1dc839fe14ccd8965cd5584515628974445e78fe1cd8bcca",
+   "prev_hash": "0b3b71f8674321c0bb196126dae31cf6e522236129ea2aa3ba051097a416c56a",
+   "seq": 44
+  }
+ ],
+ "signature": "B4ZExKG8zrjzxGHqj3/q1QQbM1aIK2RxW/3cKpNA1spoHYgMb/1p4YBU8oxtLWo3/TMpZssOHr9kYvLWTrFWDA==",
+ "statement": {
+  "created_at": "2026-12-26T12:30:00Z",
+  "decision": "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+  "institution": "Example Shop AG",
+  "log": [
+   "52f5a7c1da243c3e38f6d58b2d48e4fdf1d156d12088a3b2b57faf14d0b2a7fc",
+   "c722e6763d2556bf9a43a19b9e8f812133275f0d325b53e536fabbedfbbdbbba",
+   "f51d77156780fb618d92d0a4ca6e9b507fcf97fe07f480a72841ee81b764d177",
+   "612b3311b7456e34b37b1c13e6d772a80f771d98927fe13bdc32e313353844b0",
+   "26f88f3020ae724c1a598d8556c2989fa9246e1419bc3b118e09ae60bf31080d",
+   "fda2b8830ac11a74f75814fb41153c355f3aac3fd7a6f048cde5d5689688400d",
+   "16851ba24e38b1a120e89fc27766f10a1129485866db9e976fce5237c38f2e12",
+   "ec3d8e2fef76d2e304a4900d709eb41b28042880d9910834dc99bba51539ac72",
+   "f47acbb8ab51a8bc0327e784f8a4a4506ec7fb3d47c202e86e3abbb35cd54944",
+   "9a70127be827d1a4e50dcafcff71e6e49d7f22142889ca3e5124a5502a6f2743",
+   "c243a436d4973dca65061db9e4718bc055b6e45dcba024f48f4d98f97e892c64",
+   "1641853d1801a6fb274b047ecb2d029eb18d33dbf4f65cac7bc3ce541c1cfef6",
+   "655ba1240a101a208b736edfc9b2347b998798ea231d6a8777ac4b78cd1716ed",
+   "7d6dfbc95d45d43d42b863965e4bb86e839e1502155b609f6240ebc3071d63a2",
+   "bfbeecfceb5e1976090126c6531b2f633fb352587aa445aab0de061831c5279e",
+   "f9747606b85bd669c720e58b8c3df1a29382b9ac7238b438aa8036c9ba4f2e86",
+   "7be3f3f15a8676d63fd76e97c0f2a12c63bf12a4f6c653de10343c80dbf04c40",
+   "5b6b5c55c2fb9b89aade6b36502a8f3dcb8f0b33debf54696729f4e740dc1270",
+   "f14bc5394a5eb3a30fc01e598e92322204c6bd191ba066cb97dedc595a57ca58",
+   "259c3fcf175cafcc5ba8fcefb706db7768df17423e320ec57dfba5dfa5915660",
+   "d3b36d78078de0f428ac52b428afbe8dc74e3a352c861cb926b9fe243871de29",
+   "2e242c88644afc3afea3e64dfdec1b2f8f788304fcfdf240bc7072afc82468e2",
+   "7cf602ed5751eea147ee73257d11f464a2b20a27b4a269d71e378fedde4003be",
+   "517d8dea6463fb16751cbc4b7512cf27652c68b3d07ab64a51405a313f4c04a5",
+   "4d2159efe3574db44a6eb1c052de565cc7e264b479fefff88ed0b03f309100af",
+   "3a70aa6935682c55c41642e2df159cc3d8e3c0080ade757c51a5cd9f644c73c4",
+   "647374c465b6cb20228f5db49177dbff4b32eb7eeb446c018f3d088dc611d5ca",
+   "73fd4919b8a4aa35fa54e82d1c5262dc886e6c69f8d2ec90382c428e199dfc4e",
+   "a806fa2d252a50f038d215d54aad4ad18339c88d9456230e7051f2c3d5bddfa6",
+   "001c2492cf29b62127713ead08a2468b5bce479e1e52a6b0145fb5923b4f0282",
+   "7e73b90d7483acc969cfc04d217998f0d1105e3ef320830049246b8edcfe0e5f",
+   "0873800dec5331c030032b3abe479096068cfe34a11e197b53449ec2b0045700",
+   "0834d9a94a5dac55e1426af507ed45f1e8d6c33680881fedb3fd081b8c0b61ad",
+   "fb247e6fbef789498305a521aff2b4428b7486d7cb8838cc56502a09a8b3103d",
+   "e701b93539000c1a786d23a54ab832543330a89b6b2de5a7c2c2d37384ced0be",
+   "754347f92428de9050a652ebe5fdfe178a8ebb002d5fb53096b2532f10a36089",
+   "4cf948a49ed1568fa3bd5dae1a605d55049a1d9cc803bdfeb7bdec6b33b3d6bd",
+   "f3e764496fd337da79366d26f2016522cf7819b5cb7847b4e1c336f5ecc0cf53",
+   "1cac9b1b98e0cac363512f31df71d522f2bcd5be46c3f3e30e3aa159d380c86d",
+   "d116f5c08e8477a8573a83c2e99d149e000b14a3628f29f6da7c89d52bf5ff33",
+   "57388904a6cd7e201130b57c8cdcd538b8a00f7a9f24344518491f819e94b957",
+   "33b2e95658cd74eb2a0b86be9ae83772aeee9128f5c4c5018de558e1ef12f9ce",
+   "4c9dea6654070edc96574bc649f6045845ea0449495542893672f87151e24d4d",
+   "0b3b71f8674321c0bb196126dae31cf6e522236129ea2aa3ba051097a416c56a",
+   "503249ce11bf809d1dc839fe14ccd8965cd5584515628974445e78fe1cd8bcca"
+  ],
+  "type": "gravit-aci-evidence-pack"
+ }
+}

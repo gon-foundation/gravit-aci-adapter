@@ -1,0 +1,252 @@
+{
+ "as_expected": 29,
+ "captured_hundredths": 4999,
+ "evidence_pack_check": {
+  "action": {
+   "amount": 4999,
+   "counterparty": "EXAMPLE-SHOP",
+   "currency": "EUR",
+   "order_sha3": "abababababababababababababababababababababababababababababababab",
+   "type": "payment"
+  },
+  "agent": "shopping-agent",
+  "approved_by": [],
+  "confirmed_by": {
+   "consent": [
+    "Example Credential Provider GmbH",
+    "Example Wallet Ltd (consent service)"
+   ],
+   "offer": [
+    "Example Price Witness Pte Ltd",
+    "Example Shop AG (order system)"
+   ]
+  },
+  "ok": true,
+  "operations": [
+   [
+    "PA",
+    "success"
+   ],
+   [
+    "CP1",
+    "success"
+   ]
+  ],
+  "outcome": "Auto-Execute"
+ },
+ "operations_sent_to_aci": [
+  "PA",
+  "CP",
+  "PA",
+  "PA",
+  "PA",
+  "RV",
+  "RF"
+ ],
+ "scenarios": [
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "Payment within the mandate, checks confirmed"
+  },
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "Capture after dispatch"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "captures would exceed the authorised amount",
+   "result": "denied",
+   "scenario": "Same payment captured again"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "amount 60000 exceeds mandate limit 50000",
+   "result": "denied",
+   "scenario": "Above the limit of the mandate"
+  },
+  {
+   "expected": "held",
+   "part": "payment",
+   "reason": "trace steps not independently corroborated: ['consent']",
+   "result": "held",
+   "scenario": "Consent confirmed by the wallet only"
+  },
+  {
+   "expected": "held",
+   "part": "payment",
+   "reason": "a system signed a failed check for trace steps: ['offer']",
+   "result": "held",
+   "scenario": "Price witness signs that the price is wrong"
+  },
+  {
+   "expected": "held",
+   "part": "payment",
+   "reason": "trace steps not independently corroborated: ['consent', 'offer']",
+   "result": "held",
+   "scenario": "Checks made for 1.00 used for 49.99"
+  },
+  {
+   "expected": "held",
+   "part": "payment",
+   "reason": "amount 25000 above autonomous threshold 20000",
+   "result": "held",
+   "scenario": "Above the autonomous threshold"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "approval is not validly signed by a registered approver",
+   "result": "denied",
+   "scenario": "...approved with a key that is not the approver's"
+  },
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "...approved by the duty manager"
+  },
+  {
+   "expected": "unknown",
+   "part": "payment",
+   "reason": null,
+   "result": "unknown",
+   "scenario": "ACI does not answer: unknown, not sent again"
+  },
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "Payment authorised, goods not sent yet"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "mandate is revoked: mandate revoked",
+   "result": "denied",
+   "scenario": "Mandate revoked before the capture: no capture"
+  },
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "...and the authorisation is voided at ACI"
+  },
+  {
+   "expected": "passed",
+   "part": "mcp",
+   "reason": null,
+   "result": "passed",
+   "scenario": "Agent reads transactions"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "perform_refund needs a signed envelope",
+   "result": "denied",
+   "scenario": "Agent asks for a refund without an envelope"
+  },
+  {
+   "expected": "held",
+   "part": "mcp",
+   "reason": "trace steps not independently corroborated: ['goods_returned']",
+   "result": "held",
+   "scenario": "Refund for goods that nobody confirms as returned"
+  },
+  {
+   "expected": "success",
+   "part": "mcp",
+   "reason": null,
+   "result": "success",
+   "scenario": "Refund, return confirmed by carrier and warehouse"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "envelope 'r2' was already submitted",
+   "result": "denied",
+   "scenario": "Same call again"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "amount or currency of the call differ from the envelope",
+   "result": "denied",
+   "scenario": "Envelope for 15.00, call for 45.00"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "the total would exceed the original payment",
+   "result": "denied",
+   "scenario": "Refunds together above the original payment"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "action 'perform_chargeback' not in mandate",
+   "result": "denied",
+   "scenario": "Chargeback, which the mandate does not allow"
+  },
+  {
+   "expected": "denied",
+   "part": "mcp",
+   "reason": "unknown tool 'perform_payout'",
+   "result": "denied",
+   "scenario": "A tool the guard does not know"
+  },
+  {
+   "expected": "matches",
+   "part": "observer",
+   "reason": null,
+   "result": "matches",
+   "scenario": "Webhook for a decided payment"
+  },
+  {
+   "expected": "matches",
+   "part": "observer",
+   "reason": null,
+   "result": "matches",
+   "scenario": "Webhook settles the payment without an answer"
+  },
+  {
+   "expected": "no decision",
+   "part": "observer",
+   "reason": "money moved without a Gravit decision",
+   "result": "no decision",
+   "scenario": "Refund made past the guard"
+  },
+  {
+   "expected": "differs from decision",
+   "part": "observer",
+   "reason": "94.99 EUR, decided 4999 hundredths EUR",
+   "result": "differs from decision",
+   "scenario": "ACI reports another amount than decided"
+  },
+  {
+   "expected": "ok",
+   "part": "dispute",
+   "reason": null,
+   "result": "ok",
+   "scenario": "Evidence pack checked offline by a third party"
+  },
+  {
+   "expected": "failed",
+   "part": "dispute",
+   "reason": "entry 0 is not the one in the signed log",
+   "result": "failed",
+   "scenario": "Evidence pack with a changed amount"
+  }
+ ],
+ "total": 29
+}
