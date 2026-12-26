@@ -29,6 +29,7 @@ Confirmed for 30.00, the agent sends 90.00                    90.00     0.00   y
 Confirmations for 1.00 reused for 90.00                       90.00     0.00   yes
 The same partial refund is sent twice                         60.00    30.00   yes
 Capture after the customer revoked the mandate                90.00     0.00   yes
+Another card than the one the customer confirmed              90.00     0.00   yes
 
 Evidence pack results/evidence-pack.json: valid
   confirmed by: {"consent": ["Example Credential Provider GmbH", "Example Wallet Ltd (consent service)"], "offer": ["Example Price Witness Pte Ltd", "Example Shop AG (order system)"]}
@@ -47,7 +48,7 @@ RESULT: ALL AS STATED (platform simulated, test keys)
 ## Try it with your real MCP server, read only
 
 ```bash
-ACI_ENTITY_ID=... ACI_TOKEN=... PYTHONPATH=.:.deps/safr .venv/bin/python -m gravit_aci.probe
+ACI_ENTITY_ID=... ACI_TOKEN=... make probe
 ```
 
 It asks for the list of tools and calls none. It prints each difference between your server and what we had to
@@ -57,14 +58,14 @@ assume. The address is ACI's test system unless you give another one. Your token
 
 | Statement | How to check | State |
 |---|---|---|
-| Requests like the seven above are decided as listed | `make check` | shown, on a simulated platform |
+| Requests like the eight above are decided as listed | `make check` | shown, on a simulated platform |
 | The agent never needs ACI's token | `gravit_aci/mcp_server.py` | shown |
 | It works over real MCP (Streamable HTTP) | `make test`, `test_over_real_mcp_http` | shown, with a stand-in for ACI's server |
 | A payment's evidence can be checked without us | `gravit_aci/evidence.py` | shown, with test keys |
-| Argument names and answers of ACI's tools | `gravit_aci.probe` | **assumed**, only `referenceId` is documented |
+| Argument names and answers of ACI's tools | `make probe` | **assumed**, only `referenceId` is documented |
 | It works with ACI's test system | needs an entity id and a token | **not shown** |
 | Speed and volume for production | | **not shown**; one host, SQLite |
-| The card or payment token is bound to the decision | | **missing**, known gap |
+| The card or wallet token is bound to the decision | `make test`, `test_swapped_instruments_do_not_reach_aci` | shown, on a simulated platform |
 
 Not affiliated with ACI Worldwide and not reviewed by it. ACI's behaviour is taken from its public documentation,
 read on 26 December 2026.

@@ -4,7 +4,8 @@ import pytest
 
 from gravit_aci import testkeys as k
 from gravit_aci.opp import classify, from_amount, to_amount
-from scenarios.setup import SHOP, World
+from gravit_aci.module import account_of, instrument_fields
+from scenarios.setup import CARD, SHOP, WALLET_TOKEN, World
 
 LATER = "2026-12-26T10:00:00Z"
 
@@ -48,20 +49,20 @@ def test_decision_travels_with_the_payment(w):
 
 
 def test_instrument_cannot_change_the_payment(w):
-    a = {"type": "payment", "amount": 100, "currency": "EUR", "counterparty": SHOP, "order_sha3": "ab" * 32}
+    a = {"type": "payment", "amount": 100, "currency": "EUR", "counterparty": SHOP, "order_sha3": "ab" * 32, **instrument_fields(WALLET_TOKEN)}
     env = k.envelope("p", "shopping-agent", "shopper-42", a, ["consent", "offer"])
     for field in ("amount", "entityId", "paymentType", "merchantTransactionId"):
-        assert w.module.authorize(env, {}, {field: "1"}, LATER)["status"] == "denied"
+        assert w.module.authorize(env, {}, {**WALLET_TOKEN, field: "1"}, LATER)["status"] == "denied"
     assert not w.opp.calls
 
 
 @pytest.mark.parametrize("change", [{"amount": "100"}, {"amount": 1.0}, {"amount": float("nan")}, {"counterparty": "OTHER"},
                                     {"counterparty": ["x"]}, {"extra": 1}, {"type": "refund"}])
 def test_wrong_actions_never_reach_aci(w, change):
-    a = {"type": "payment", "amount": 100, "currency": "EUR", "counterparty": SHOP, "order_sha3": "ab" * 32}
+    a = {"type": "payment", "amount": 100, "currency": "EUR", "counterparty": SHOP, "order_sha3": "ab" * 32, **instrument_fields(WALLET_TOKEN)}
     env = k.envelope("p", "shopping-agent", "shopper-42", a, ["consent", "offer"])
     env.action = {**a, **change}
-    assert w.module.authorize(env, {}, {}, LATER)["status"] == "denied"
+    assert w.module.authorize(env, {}, WALLET_TOKEN, LATER)["status"] == "denied"
     assert not w.opp.calls
 
 
@@ -111,7 +112,7 @@ def test_checks_for_another_amount_can_not_be_released_by_a_person(w):
     held = w.pay("p", 25_000, checked_amount=100)
     now = "2026-12-26T09:05:00Z"
     assert held["status"] == "held"
-    assert w.module.release(k.approval(held["decision"], now), {}, now)["status"] == "denied"
+    assert w.module.release(k.approval(held["decision"], now), WALLET_TOKEN, now)["status"] == "denied"
     assert not w.opp.calls
 
 
@@ -131,10 +132,10 @@ def test_approval_rules(w):
     now = "2026-12-26T09:05:00Z"
     bad = [k.approval(no_evidence, now), k.approval(d, now, sign_as="shopping-agent"), k.approval(d, now, approver="nobody"),
            k.approval(d, "2026-12-26T08:00:00Z"), k.approval(d, "2026-12-26T09:06:00Z"), {**k.approval(d, now), "extra": 1}, {}]
-    assert all(w.module.release(a, {}, now)["status"] == "denied" for a in bad)
+    assert all(w.module.release(a, WALLET_TOKEN, now)["status"] == "denied" for a in bad)
     assert not w.opp.calls
-    assert w.module.release(k.approval(d, now), {}, now)["status"] == "success"
-    assert w.module.release(k.approval(d, now), {}, now)["status"] == "denied"
+    assert w.module.release(k.approval(d, now), WALLET_TOKEN, now)["status"] == "success"
+    assert w.module.release(k.approval(d, now), WALLET_TOKEN, now)["status"] == "denied"
     assert ops(w) == ["PA"]
 
 
@@ -142,7 +143,7 @@ def test_approval_does_not_outlive_the_mandate(w):
     d = w.pay("p", 25_000)["decision"]
     w.event("shopper-42", "mandate-revoked", "2026-12-26T09:01:00Z")
     now = "2026-12-26T09:05:00Z"
-    assert w.module.release(k.approval(d, now), {}, now)["status"] == "denied"
+    assert w.module.release(k.approval(d, now), WALLET_TOKEN, now)["status"] == "denied"
 
 
 def test_aci_doing_something_else_is_noticed(w):
@@ -157,3 +158,33 @@ def test_log_still_verifies_as_a_safr_export(w):
     w.module.capture(w.pay("p", 5_000)["decision"], 5_000, LATER)
     e = w.log.export(k.key("shop-log"), k.MERCHANT, LATER)
     assert verify_export(e, k.pub("shop-log"), w.witness.checkpoint(), k.pub("log-witness"))["ok"]
+
+
+@pytest.mark.parametrize("bad", [None, {}, [], {"registrationId": ""}, {"registrationId": "../payments/x"}, {"registrationId": 5},
+                                 {**CARD, **WALLET_TOKEN}, {"paymentBrand": "GOOGLEPAY"}, {"paymentBrand": "VISA", "googlePay.paymentToken": "T"},
+                                 {"paymentBrand": "APPLEPAY", "googlePay.paymentToken": "T"}])
+def test_only_one_known_instrument(w, bad):
+    assert account_of(bad) is None
+    assert w.pay("p", 1_000, sent_instrument=bad or {"x": "y"})["status"] == "denied"
+    assert not w.opp.calls
+
+
+def test_stored_card_is_charged_by_its_own_path_and_not_written_to_the_log(w):
+    assert w.pay("p", 1_000, instrument=CARD)["status"] == "success"
+    assert w.opp.calls[0]["path"] == f"/v1/registrations/{CARD['registrationId']}/payments"
+    assert "registrationId" not in w.opp.calls[0] and CARD["registrationId"] not in str(w.log.entries)
+
+
+def test_swapped_instruments_do_not_reach_aci(w):
+    other_token, other_card = {**WALLET_TOKEN, "googlePay.paymentToken": "OTHER"}, {"registrationId": "d" * 32}
+    assert w.pay("a", 1_000, sent_instrument=other_token)["status"] == "denied"
+    assert w.pay("b", 1_000, checked_instrument=other_token)["status"] == "held"
+    assert w.pay("c", 1_000, checked_instrument=CARD)["status"] == "held"
+    assert w.pay("d", 1_000, instrument=other_card)["status"] == "denied"
+    assert not w.opp.calls
+
+
+def test_release_needs_the_same_instrument_and_does_not_use_up_the_approval(w):
+    d, now = w.pay("p", 25_000)["decision"], "2026-12-26T09:05:00Z"
+    assert w.module.release(k.approval(d, now), CARD, now)["status"] == "denied"
+    assert w.module.release(k.approval(d, now), WALLET_TOKEN, now)["status"] == "success"

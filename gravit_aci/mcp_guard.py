@@ -27,7 +27,7 @@ READ = {"get_transactions", "search_transactions"}
 GATED = {"perform_capture": "CP", "perform_reversal": "RV", "perform_refund": "RF", "perform_rebill": "RB",
          "perform_chargeback": "CB", "perform_chargeback_reversal": "CR"}
 ARGUMENTS = {"referenceId", "amount", "currency"}
-ACTION_FIELDS = {"type", "amount", "currency", "counterparty", "reference"}
+ACTION_FIELDS = {"type", "amount", "currency", "counterparty", "account", "reference"}
 ENVELOPE_FIELDS = {"envelope_id", "agent_id", "session_id", "mandate_id", "action", "action_trace", "context", "agent_signature"}
 GRAVIT_SCHEMA = {"type": "object", "description": "Signed governance envelope and evidence records",
                  "properties": {"envelope": {"type": "object"}, "records": {"type": "object"}},
@@ -93,6 +93,8 @@ class Guard(Core):
             return f"the envelope is for {a['type']!r}, the call is {name!r}"
         if a["counterparty"] != self.counterparty:
             return "the envelope is for another merchant"
+        if a["account"] != self.entity_id:  # a refund is paid from the merchant's ACI entity
+            return "the envelope is for another ACI entity"
         if set(args) - ARGUMENTS:
             return f"unknown arguments {sorted(set(args) - ARGUMENTS)}"
         if not is_payment_id(args.get("referenceId")) or args["referenceId"] != a["reference"]:

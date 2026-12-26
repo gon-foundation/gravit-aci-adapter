@@ -16,7 +16,7 @@ Puts the [SAFR adapter](https://github.com/gon-foundation/gravit-safr-adapter) a
 make setup PYTHON=python3.12
 make check   # the same requests without and with Gravit
 make test
-make run     # 29 scenarios -> results/
+make run     # 33 scenarios -> results/
 ```
 
 ## Status
@@ -26,13 +26,16 @@ make run     # 29 scenarios -> results/
 - **Test keys and fictitious parties** (`gravit_aci/testkeys.py`).
 - **Assumed, to be checked with a test account:** the names `amount` and `currency` in ACI's MCP tools and the
   shape of their answers (only `referenceId` is documented), and the path for reading one payment.
-  `python -m gravit_aci.probe` lists the differences (read only). Unknown tools and arguments are refused.
+  `make probe` lists the differences (read only). Unknown tools and arguments are refused.
 
-Built on the SAFR adapter at `3bd8b72` (26 Dec 2026): operators sign the action itself, and an older
-registry is refused. Records made for an earlier version of the SAFR adapter do not count.
+Built on the SAFR adapter at `d881735` (26 Dec 2026): operators sign the action itself, the mandate lists
+the accounts that may be debited, and an older registry is refused. Records made for an earlier version of the SAFR adapter do not count.
 
 ## Rules added to the SAFR adapter
 
+- The action names the payment instrument: `account` (checked against `allowed_accounts` of the mandate) and
+  `instrument_sha3` (signed by the operators). A stored card is listed in the mandate by the hash of its id. A wallet
+  token is new for each payment, so the mandate lists only the wallet, and the operators confirm the token.
 - A person can release an escalated **amount** once, within 15 minutes, with a signature. A person cannot
   replace missing or failed evidence.
 - The mandate is asked again before the capture. If it was suspended or revoked, the authorisation is voided.

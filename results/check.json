@@ -43,13 +43,21 @@
    "case": "Capture after the customer revoked the mandate",
    "moved_direct": 9000,
    "moved_with_gravit": 0
+  },
+  {
+   "as_stated": true,
+   "case": "Another card than the one the customer confirmed",
+   "moved_direct": 9000,
+   "moved_with_gravit": 0
   }
  ],
  "evidence_pack": {
   "action": {
+   "account": "wallet:GOOGLEPAY",
    "amount": 4999,
    "counterparty": "EXAMPLE-SHOP",
    "currency": "EUR",
+   "instrument_sha3": "a325e9f945fc967670e175110d969b28ce6320a094eb0de9f15689604ad65386",
    "order_sha3": "abababababababababababababababababababababababababababababababab",
    "type": "payment"
   },
