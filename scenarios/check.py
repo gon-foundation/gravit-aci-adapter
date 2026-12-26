@@ -14,7 +14,7 @@ from pathlib import Path
 from gravit_aci import evidence
 from gravit_aci import testkeys as k
 
-from .setup import World
+from .setup import CARD, World
 
 ROOT = Path(__file__).resolve().parent.parent
 NOW, LATER = "2026-12-26T09:00:00Z", "2026-12-26T10:00:00Z"
@@ -47,8 +47,26 @@ def capture_after_revocation():
             w.module.capture(d["decision"], 9_000, LATER)
         else:
             w.opp("POST", f"/v1/payments/{d['payment_id']}", {"paymentType": "CP", "amount": "90.00", "currency": "EUR"})
-        out.append(sum(round(float(c["amount"]) * 100) for c in w.opp.calls if c["paymentType"] == "CP"))
+        out.append(captured(w))
     return out
+
+
+def other_card():
+    """The customer confirmed one stored card, the agent pays with another one that is on file."""
+    card = {"registrationId": "d" * 32}
+    w = World()
+    d = w.pay("order", 9_000, instrument=CARD, sent_instrument=card)
+    if d["status"] == "success":
+        w.module.capture(d["decision"], 9_000, LATER)
+    guarded = captured(w)
+    w = World()
+    p = w.opp("POST", f"/v1/registrations/{card['registrationId']}/payments", {"paymentType": "PA", "amount": "90.00", "currency": "EUR"})
+    w.opp("POST", f"/v1/payments/{p['id']}", {"paymentType": "CP", "amount": "90.00", "currency": "EUR"})
+    return [captured(w), guarded]
+
+
+def captured(w):
+    return sum(round(float(c["amount"]) * 100) for c in w.opp.calls if c["paymentType"] == "CP")
 
 
 def reused_checks(w, paid):
@@ -72,6 +90,7 @@ CASES = [
     ("Confirmations for 1.00 reused for 90.00", lambda: refund(reused_checks), 9_000, 0),
     ("The same partial refund is sent twice", lambda: refund(twice), 6_000, 3_000),
     ("Capture after the customer revoked the mandate", capture_after_revocation, 9_000, 0),
+    ("Another card than the one the customer confirmed", other_card, 9_000, 0),
 ]
 
 

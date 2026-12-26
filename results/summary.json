@@ -1,11 +1,13 @@
 {
- "as_expected": 29,
+ "as_expected": 33,
  "captured_hundredths": 4999,
  "evidence_pack_check": {
   "action": {
+   "account": "wallet:GOOGLEPAY",
    "amount": 4999,
    "counterparty": "EXAMPLE-SHOP",
    "currency": "EUR",
+   "instrument_sha3": "a325e9f945fc967670e175110d969b28ce6320a094eb0de9f15689604ad65386",
    "order_sha3": "abababababababababababababababababababababababababababababababab",
    "type": "payment"
   },
@@ -37,6 +39,7 @@
  "operations_sent_to_aci": [
   "PA",
   "CP",
+  "PA",
   "PA",
   "PA",
   "PA",
@@ -92,6 +95,34 @@
    "reason": "trace steps not independently corroborated: ['consent', 'offer']",
    "result": "held",
    "scenario": "Checks made for 1.00 used for 49.99"
+  },
+  {
+   "expected": "success",
+   "part": "payment",
+   "reason": null,
+   "result": "success",
+   "scenario": "Stored card within the mandate"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "debit account 'registration:8161dc468fd340433525c2a2492224dfb731a20824913bfc0de9c1bb33db4645' not allowed by mandate",
+   "result": "denied",
+   "scenario": "A card the mandate does not list"
+  },
+  {
+   "expected": "held",
+   "part": "payment",
+   "reason": "trace steps not independently corroborated: ['consent', 'offer']",
+   "result": "held",
+   "scenario": "Another wallet token than the one confirmed"
+  },
+  {
+   "expected": "denied",
+   "part": "payment",
+   "reason": "the payment instrument is not the one in the signed action",
+   "result": "denied",
+   "scenario": "Another card handed over than the one in the signed request"
   },
   {
    "expected": "held",
@@ -248,5 +279,5 @@
    "scenario": "Evidence pack with a changed amount"
   }
  ],
- "total": 29
+ "total": 33
 }

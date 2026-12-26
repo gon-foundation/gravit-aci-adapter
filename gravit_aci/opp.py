@@ -4,6 +4,8 @@ Taken from ACI's public documentation (read 26 Dec 2026): POST /v1/payments and
 /v1/payments/{id}, form encoding, Bearer token, entityId, the payment types PA, DB,
 CP, RV and RF, the amount format and the result code patterns. NOT yet tried
 against ACI's test system: that needs an entity id and a token from ACI.
+/v1/registrations/{id}/payments (stored card) is from the documentation of Peach
+Payments, which runs on the same platform.
 """
 
 import json
@@ -92,7 +94,7 @@ class FakeOpp:
         n = len(self.calls)
         p = {"id": f"{n:032x}", "paymentType": params["paymentType"], "result": {"code": "000.100.110"}}
         p.update({k: params[k] for k in ("amount", "currency", "merchantTransactionId") if k in params})
-        if path != "/v1/payments":
+        if path.startswith("/v1/payments/"):
             p["referencedId"] = path.rsplit("/", 1)[1]
         if mode and mode != "timeout_after":
             p["result"] = {"code": mode}

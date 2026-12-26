@@ -8,6 +8,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from gravit_aci import evidence
 from gravit_aci import testkeys as k
 from gravit_aci.webhook import decrypt
+from safr_gravit.gateway import Envelope
 from scenarios.setup import T0, World
 
 NOW = T0
@@ -45,6 +46,14 @@ def test_broken_envelopes_and_records_are_refused(w):
     c["gravit"]["records"]["goods_returned"][0].pop("theta")
     assert call(w, "perform_refund", c)["status"] == "denied"
     assert not w.tool_calls
+
+
+def test_refund_from_another_entity(w):
+    c = w.refund_call("r", w.first["payment_id"], 1_500)
+    env = Envelope(**c["gravit"]["envelope"])
+    env.action = {**env.action, "account": "f" * 32}
+    c["gravit"]["envelope"] = k.sign(env, "support-agent").__dict__
+    assert "another ACI entity" in call(w, "perform_refund", c)["reason"]
 
 
 def test_small_refunds_add_up(w):

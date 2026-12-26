@@ -10,7 +10,7 @@ from gravit_aci import evidence
 from gravit_aci import testkeys as k
 from gravit_aci.opp import from_amount
 
-from .setup import World
+from .setup import CARD, WALLET_TOKEN, World
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,9 +32,14 @@ def main() -> int:
     show(P, "Consent confirmed by the wallet only", "held", w.pay("p3", 4_999, producers={"consent": ["wallet"], "offer": ["shop-catalogue", "price-witness"]}))
     show(P, "Price witness signs that the price is wrong", "held", w.pay("p4", 4_999, results={"price-witness": False}))
     show(P, "Checks made for 1.00 used for 49.99", "held", w.pay("p5", 4_999, checked_amount=100))
+    show(P, "Stored card within the mandate", "success", w.pay("p5a", 1_000, instrument=CARD))
+    other = {"registrationId": "d" * 32}
+    show(P, "A card the mandate does not list", "denied", w.pay("p5b", 1_000, instrument=other))
+    show(P, "Another wallet token than the one confirmed", "held", w.pay("p5c", 1_000, checked_instrument={**WALLET_TOKEN, "googlePay.paymentToken": "OTHER"}))
+    show(P, "Another card handed over than the one in the signed request", "denied", w.pay("p5d", 1_000, sent_instrument=other))
     big = show(P, "Above the autonomous threshold", "held", w.pay("p6", 25_000))
-    show(P, "...approved with a key that is not the approver's", "denied", w.module.release(k.approval(big["decision"], "2026-12-26T09:05:00Z", sign_as="shopping-agent"), {}, "2026-12-26T09:05:00Z"))
-    show(P, "...approved by the duty manager", "success", w.module.release(k.approval(big["decision"], "2026-12-26T09:06:00Z"), {"registrationId": "TEST"}, "2026-12-26T09:06:00Z"))
+    show(P, "...approved with a key that is not the approver's", "denied", w.module.release(k.approval(big["decision"], "2026-12-26T09:05:00Z", sign_as="shopping-agent"), WALLET_TOKEN, "2026-12-26T09:05:00Z"))
+    show(P, "...approved by the duty manager", "success", w.module.release(k.approval(big["decision"], "2026-12-26T09:06:00Z"), WALLET_TOKEN, "2026-12-26T09:06:00Z"))
     w.opp.fail_next = "timeout_after"
     lost = show(P, "ACI does not answer: unknown, not sent again", "unknown", w.pay("p7", 1_000))
     third = show(P, "Payment authorised, goods not sent yet", "success", w.pay("p8", 3_000))

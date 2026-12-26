@@ -8,14 +8,35 @@ stops the money before it moves.
 from typing import Any, Dict, List, Optional
 
 from gravit_verifier import EvidenceRecord
-from safr_gravit.gateway import Envelope
+from safr_gravit.gateway import Envelope, sha3
 
-from .core import Core
+from .core import Core, is_payment_id
 from .opp import Transport, to_amount
 
-ACTION_FIELDS = {"type", "amount", "currency", "counterparty", "order_sha3"}
-# What the caller may add to the authorisation: how to pay, never what to pay.
-INSTRUMENT_FIELDS = ("paymentBrand", "googlePay.paymentToken", "applePay.paymentToken", "registrationId")
+ACTION_FIELDS = {"type", "amount", "currency", "counterparty", "account", "instrument_sha3", "order_sha3"}
+WALLETS = {"GOOGLEPAY": "googlePay.paymentToken", "APPLEPAY": "applePay.paymentToken"}
+
+
+def account_of(instrument: Any) -> Optional[str]:
+    """What is debited, as the mandate names it (`allowed_accounts`), or None if the
+    instrument is not exactly one of the two known kinds.
+
+    A stored card (`registrationId`) is named by the hash of its id. A wallet token is
+    new for every payment, so the mandate can only name the wallet; that the token
+    is the customer's is what the operators confirm, who sign `instrument_sha3`."""
+    if not isinstance(instrument, dict) or not all(isinstance(v, str) and v for v in instrument.values()):
+        return None
+    if set(instrument) == {"registrationId"} and is_payment_id(instrument["registrationId"]):
+        return "registration:" + sha3(instrument["registrationId"])
+    brand = instrument.get("paymentBrand")
+    if brand in WALLETS and set(instrument) == {"paymentBrand", WALLETS[brand]}:
+        return "wallet:" + brand
+    return None
+
+
+def instrument_fields(instrument: Dict[str, str]) -> Dict[str, Any]:
+    """The two members of the action that bind the instrument to the decision."""
+    return {"account": account_of(instrument), "instrument_sha3": sha3(instrument)}
 
 
 class PaymentModule(Core):
@@ -27,9 +48,7 @@ class PaymentModule(Core):
 
     def authorize(self, env: Envelope, records: Dict[str, List[EvidenceRecord]], instrument: Dict[str, str],
                   now: str) -> Dict[str, Any]:
-        if set(instrument) - set(INSTRUMENT_FIELDS):
-            return self.refuse(f"not a payment instrument field: {sorted(set(instrument) - set(INSTRUMENT_FIELDS))}", env, now)
-        problem = self.action_problem(env)
+        problem = self.action_problem(env) or self.instrument_problem(env.action, instrument)
         if problem:
             return self.refuse(problem, env, now)
         d = self.decide(env, records, now)
@@ -37,13 +56,22 @@ class PaymentModule(Core):
 
     def release(self, approval: Dict[str, Any], instrument: Dict[str, str], now: str) -> Dict[str, Any]:
         """Continue a held payment after a person approved it."""
-        if set(instrument) - set(INSTRUMENT_FIELDS):
-            return {"status": "denied", "reason": "not a payment instrument field"}
         d = self.decision(approval.get("decision"))
         if d is None or d["envelope"]["action"].get("type") != "payment":
             return {"status": "denied", "reason": "not a held payment"}
+        problem = self.instrument_problem(d["envelope"]["action"], instrument)  # before the approval is used up
+        if problem:
+            return {"status": "denied", "reason": problem}
         a = self.approve(approval, now)
         return a if a["status"] != "permitted" else self._authorize(a["decision"], instrument, now)
+
+    @staticmethod
+    def instrument_problem(action: Dict[str, Any], instrument: Any) -> Optional[str]:
+        if account_of(instrument) is None:
+            return "the payment instrument is not one stored card or one wallet token"
+        if any(action.get(f) != v for f, v in instrument_fields(instrument).items()):
+            return "the payment instrument is not the one in the signed action"
+        return None
 
     def action_problem(self, env: Envelope) -> Optional[str]:
         a = env.action
@@ -61,7 +89,10 @@ class PaymentModule(Core):
         op_id = f"gravit-{decision[:40]}-PA"
         request = {"operation_id": op_id, "op": "PA", "decision": decision, "amount": a["amount"], "currency": a["currency"],
                    "entity_id": self.merchants[a["counterparty"]], "reference": None}
-        params = {**instrument, "entityId": request["entity_id"], "paymentType": "PA", "amount": to_amount(a["amount"]),
+        path, how = "/v1/payments", instrument
+        if "registrationId" in instrument:
+            path, how = f"/v1/registrations/{instrument['registrationId']}/payments", {}
+        params = {**how, "entityId": request["entity_id"], "paymentType": "PA", "amount": to_amount(a["amount"]),
                   "currency": a["currency"], "merchantTransactionId": op_id,
                   "customParameters[SHOPPER_gravitDecision]": decision}  # visible to ACI's reports and risk rules
 
@@ -69,7 +100,7 @@ class PaymentModule(Core):
             if not self.may_run(decision):
                 return "no permission for this decision"
             return "already sent to ACI" if any(r["operation_id"] == op_id for r in self.journal("aci-request")) else None
-        return self.execute(request, lambda: self.transport("POST", "/v1/payments", params), now, once)
+        return self.execute(request, lambda: self.transport("POST", path, params), now, once)
 
     def capture(self, decision: str, amount: int, now: str) -> Dict[str, Any]:
         """Capture all or part. If the mandate ended meanwhile, void the authorisation instead."""
